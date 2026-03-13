@@ -1,35 +1,64 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <title>Students</title>
-</head>
-<body>
-  <h1>Student List</h1>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Students</title>
+  </head>
+  <body>
+    <div class="container py-4">
+      <h1 class="mb-4">Students</h1>
 
-  <form action="/view/students/create" method="POST">
-    <input type="text" name="name" placeholder="Name" required />
-    <input type="number" name="roll" placeholder="Roll" required />
-    <button type="submit">Add Student</button>
-  </form>
+      <div class="card mb-4">
+        <div class="card-body">
+          <form method="POST" action="/view/students">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <input name="name" class="form-control" placeholder="Name" required />
+              </div>
+              <div class="col-md-3">
+                <input type="number" name="roll" class="form-control" placeholder="Roll" min="1" required />
+              </div>
+              <div class="col-md-3">
+                <button class="btn btn-primary w-100">Add Student</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
 
-  <table border="1">
-    <tr>
-      <th>Name</th>
-      <th>Roll</th>
-      <th>Actions</th>
-    </tr>
-
-    <% students.forEach(student => { %>
-      <tr>
-        <td><%= student.name %></td>
-        <td><%= student.roll %></td>
-        <td>
-          <a href="/view/students/edit/<%= student._id %>">Edit</a>
-          <a href="/view/students/delete/<%= student._id %>">Delete</a>
-        </td>
-      </tr>
-    <% }) %>
-
-  </table>
-</body>
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Roll</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (students && students.length) { %>
+            <% students.forEach(function(s, i) { %>
+              <tr>
+                <td><%= i + 1 %></td>
+                <td><%= s.name %></td>
+                <td><%= s.roll %></td>
+                <td><%= new Date(s.createdAt).toLocaleString() %></td>
+                <td>
+                  <a class="btn btn-sm btn-secondary" href="/view/students/edit/<%= s._id %>">Edit</a>
+                  <form method="POST" action="/view/students/delete/<%= s._id %>" style="display:inline;">
+                    <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          <% } else { %>
+            <tr><td colspan="5">No students yet</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </body>
 </html>

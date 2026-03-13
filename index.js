@@ -1,24 +1,41 @@
-import express from "express";
-import dotenv from "dotenv";
-import cors from "cors";
-import connectDB from "./config/db.js";
-import studentRoutes from "./routes/student.routes.js";
-import studentViewRoutes from "./routes/student.view.routes.js";
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
+import cors from 'cors';
+import mongoose from 'mongoose';
+
+import apiStudentRoutes from './routes/student.routes.js';
+import viewStudentRoutes from './routes/student.view.routes.js';
+import connectDB from './config/db.js';
 
 dotenv.config();
-connectDB();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.use('/public', express.static(path.join(__dirname, 'public')));
 
-app.set("view engine", "ejs");
+// Connect to DB
+connectDB();
 
-app.use("/students", studentRoutes);
-app.use("/view", studentViewRoutes);
+// Routes
+app.use('/students', apiStudentRoutes);
+app.use('/view/students', viewStudentRoutes);
 
-app.listen(process.env.PORT, () =>
-  console.log(`Server running on port ${process.env.PORT}`)
-);
+// Root redirect
+app.get('/', (req, res) => {
+  res.redirect('/view/students');
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});

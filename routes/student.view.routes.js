@@ -1,36 +1,53 @@
-import express from "express";
-import Student from "../models/student.model.js";
+import express from 'express';
+import Student from '../models/student.model.js';
 
 const router = express.Router();
 
-// SHOW PAGE
-router.get("/students", async (req, res) => {
-  const students = await Student.find();
-  res.render("students/index", { students });
+// List view
+router.get('/', async (req, res) => {
+  const students = await Student.find().sort({ roll: 1 }).lean();
+  res.render('students/index', { students });
 });
 
-// CREATE
-router.post("/students/create", async (req, res) => {
-  await Student.create(req.body);
-  res.redirect("/view/students");
+// Show create form handled on index as inline form
+
+// Edit form
+router.get('/edit/:id', async (req, res) => {
+  const student = await Student.findById(req.params.id).lean();
+  if (!student) return res.redirect('/view/students');
+  res.render('students/edit', { student });
 });
 
-// DELETE
-router.get("/students/delete/:id", async (req, res) => {
-  await Student.findByIdAndDelete(req.params.id);
-  res.redirect("/view/students");
+// Create via form
+router.post('/', async (req, res) => {
+  try {
+    const { name, roll } = req.body;
+    await Student.create({ name, roll });
+    res.redirect('/view/students');
+  } catch (err) {
+    res.redirect('/view/students');
+  }
 });
 
-// EDIT PAGE
-router.get("/students/edit/:id", async (req, res) => {
-  const student = await Student.findById(req.params.id);
-  res.render("students/edit", { student });
+// Update via form
+router.post('/edit/:id', async (req, res) => {
+  try {
+    const { name, roll } = req.body;
+    await Student.findByIdAndUpdate(req.params.id, { name, roll }, { runValidators: true });
+    res.redirect('/view/students');
+  } catch (err) {
+    res.redirect('/view/students');
+  }
 });
 
-// UPDATE
-router.post("/students/update/:id", async (req, res) => {
-  await Student.findByIdAndUpdate(req.params.id, req.body);
-  res.redirect("/view/students");
+// Delete via form
+router.post('/delete/:id', async (req, res) => {
+  try {
+    await Student.findByIdAndDelete(req.params.id);
+    res.redirect('/view/students');
+  } catch (err) {
+    res.redirect('/view/students');
+  }
 });
 
 export default router;
