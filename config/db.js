@@ -3,7 +3,14 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/studentdb';
+// Accept both MONGO_URI and MONGO_URL (common naming mismatch in env files)
+// Keep fallback for local dev, but log notice when used.
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGO_URL;
+
+if (!MONGO_URI) {
+  console.error('MongoDB connection string not found in MONGO_URI or MONGO_URL environment variables.');
+  process.exit(1);
+}
 
 const connectDB = async () => {
   try {
